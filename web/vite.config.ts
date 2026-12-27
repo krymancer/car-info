@@ -41,6 +41,6 @@ export default defineConfig({
     }),
   ],
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
-  server: { port: 5173, host: true, proxy: { "/api": "http://localhost:8080" } },
+  server: { port: 5173, host: true, proxy: { "/api": "http://localhost:8080" }, fs: { allow: [".", "../shared"] } },
   build: { outDir: "dist", emptyOutDir: true },
 });
