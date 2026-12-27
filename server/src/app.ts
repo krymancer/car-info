@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { FILES_DIR, now } from "./db";
 import { parseCarNotes, readXlsx } from "./carnotes";
 import { createFiles } from "./files";
+import { createMcp } from "./mcp";
 
 type Opts = { password?: string; filesDir?: string };
 
@@ -185,6 +186,13 @@ export function createApp(db: Database, { password, filesDir = FILES_DIR }: Opts
     c.header("content-disposition", `attachment; filename="car-info-${stamp()}.sqlite"`);
     return c.body(Bun.file(file).stream(), 200, { "content-type": "application/vnd.sqlite3" });
   });
+
+  // ---- MCP (Model Context Protocol) for AI clients; sits behind the same auth as everything above.
+  // MCP clients aren't browsers, so a request with an Origin is a web page trying its luck (DNS rebinding).
+  const mcp = createMcp(store, files);
+  api.all("/mcp", (c) =>
+    c.req.header("origin") ? c.json({ error: "browser requests are not allowed" }, 403) : mcp.fetch(c.req.raw),
+  );
 
   api.all("*", (c) => c.json({ error: "not found" }, 404));
 

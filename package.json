@@ -5,6 +5,7 @@
     "postinstall": "bun install --cwd server && bun install --cwd web",
     "dev:server": "DATA_DIR=./data bun run --cwd server dev",
     "dev:web": "bun run --cwd web dev",
+    "mcp:token": "bun scripts/mcp-token.ts",
     "test": "bun test --cwd server && bun test --cwd web src/lib",
     "typecheck": "bun run --cwd server typecheck && cd web && bunx tsc -b",
     "build": "bun run --cwd web build",

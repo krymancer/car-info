@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { CarFront, ListOrdered, Plus, Search } from "lucide-react";
 import type { Entry, Kind, Vehicle } from "@/lib/api";
-import { KINDS, KIND_HINT, KIND_ORDER, entryLabel } from "@/lib/categories";
+import { KINDS, KIND_HINT, KIND_ORDER, entryMatches } from "@/lib/categories";
 import { date, km, money, monthLabel, num, today } from "@/lib/format";
 import { useCurrentVehicle, useEntries, useReminders } from "@/lib/hooks";
 import { currentOdometer, fuelEconomy, odometerSwaps, reminderStatus, summarize } from "@/lib/stats";
@@ -38,16 +38,7 @@ export function LogPage() {
 
   const economy = useMemo(() => fuelEconomy(entries.data ?? []).perEntry, [entries.data]);
   const months = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const filtered = (entries.data ?? []).filter((e) => {
-      if (kind !== "all" && e.kind !== kind) return false;
-      if (!q) return true;
-      const haystack = [entryLabel(e), e.notes, e.shop, ...e.items.flatMap((i) => [i.name, i.brand, i.part_number])]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
+    const filtered = (entries.data ?? []).filter((e) => (kind === "all" || e.kind === kind) && entryMatches(e, query));
     const groups = new Map<string, typeof filtered>();
     for (const e of filtered) {
       const ym = e.date.slice(0, 7);

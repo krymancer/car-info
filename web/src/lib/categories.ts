@@ -32,16 +32,19 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
+import { CATEGORY_LABELS, KIND_LABELS } from "../../../shared/categories";
 import type { Kind } from "./api";
+
+export { FUEL_TYPES, entryLabel, entryMatches } from "../../../shared/categories";
 
 export type KindInfo = { label: string; plural: string; icon: LucideIcon; color: string };
 
 // Chart colors: categorical slots 1-4 validated for the dark surface (fixed order, never cycled).
 export const KINDS: Record<Kind, KindInfo> = {
-  service: { label: "Maintenance", plural: "Maintenance", icon: Wrench, color: "#3987e5" },
-  upgrade: { label: "Upgrade", plural: "Upgrades", icon: Sparkles, color: "#d95926" },
-  expense: { label: "Expense", plural: "Expenses", icon: ReceiptText, color: "#199e70" },
-  fuel: { label: "Fuel", plural: "Fuel", icon: Fuel, color: "#c98500" },
+  service: { label: KIND_LABELS.service, plural: "Maintenance", icon: Wrench, color: "#3987e5" },
+  upgrade: { label: KIND_LABELS.upgrade, plural: "Upgrades", icon: Sparkles, color: "#d95926" },
+  expense: { label: KIND_LABELS.expense, plural: "Expenses", icon: ReceiptText, color: "#199e70" },
+  fuel: { label: KIND_LABELS.fuel, plural: "Fuel", icon: Fuel, color: "#c98500" },
 };
 export const KIND_ORDER: Kind[] = ["service", "upgrade", "expense", "fuel"];
 
@@ -54,73 +57,77 @@ export const KIND_HINT: Record<Kind, string> = {
 
 export type Category = { id: string; label: string; icon: LucideIcon };
 
-export const CATEGORIES: Record<Exclude<Kind, "fuel">, Category[]> = {
-  service: [
-    { id: "preventive", label: "Preventive maintenance", icon: HardHat },
-    { id: "oil", label: "Oil & filter", icon: Droplet },
-    { id: "air_filter", label: "Engine air filter", icon: Wind },
-    { id: "cabin_filter", label: "Cabin filter", icon: Snowflake },
-    { id: "brake_pads", label: "Brake pads", icon: Disc3 },
-    { id: "brake_discs", label: "Brake discs & pads", icon: Disc3 },
-    { id: "brake_fluid", label: "Brake fluid", icon: Droplets },
-    { id: "spark_plugs", label: "Spark plugs", icon: Zap },
-    { id: "wipers", label: "Wipers", icon: Car },
-    { id: "tires", label: "Tires", icon: CircleDot },
-    { id: "alignment", label: "Alignment & balancing", icon: CircleDot },
-    { id: "tire_repair", label: "Tire repair", icon: CircleDot },
-    { id: "engine", label: "Engine", icon: Cog },
-    { id: "suspension", label: "Suspension", icon: Settings2 },
-    { id: "transmission", label: "Transmission / clutch", icon: Cog },
-    { id: "fluids", label: "Fluids", icon: Droplets },
-    { id: "fuel_filter", label: "Fuel filter", icon: Filter },
-    { id: "timing_belt", label: "Timing belt", icon: Link2 },
-    { id: "accessory_belt", label: "Accessory belt", icon: Link2 },
-    { id: "coolant", label: "Coolant / radiator", icon: Thermometer },
-    { id: "ac", label: "Air conditioning", icon: Snowflake },
-    { id: "electrical", label: "Electrical / battery", icon: BatteryCharging },
-    { id: "body_paint", label: "Body & paint", icon: Paintbrush },
-    { id: "tow", label: "Tow", icon: Truck },
-    { id: "inspection", label: "Inspection", icon: Gauge },
-    { id: "odometer", label: "Odometer reading", icon: Gauge },
-    { id: "other", label: "Other", icon: Wrench },
-  ],
-  upgrade: [
-    { id: "performance", label: "Performance", icon: Gauge },
-    { id: "lighting", label: "Lighting", icon: Lightbulb },
-    { id: "audio", label: "Audio / multimedia", icon: Music },
-    { id: "interior", label: "Interior", icon: Sofa },
-    { id: "exterior", label: "Exterior / aero", icon: Car },
-    { id: "wheels", label: "Wheels & tires", icon: CircleDot },
-    { id: "suspension_up", label: "Suspension", icon: Settings2 },
-    { id: "protection", label: "Protection / security", icon: ShieldCheck },
-    { id: "accessory", label: "Accessory", icon: Sparkles },
-    { id: "other", label: "Other", icon: Sparkles },
-  ],
-  expense: [
-    { id: "tax", label: "Taxes (IPVA)", icon: Landmark },
-    { id: "insurance", label: "Insurance", icon: ShieldCheck },
-    { id: "registration", label: "Registration / licensing", icon: FileText },
-    { id: "fine", label: "Fine", icon: Siren },
-    { id: "parking", label: "Parking", icon: CircleParking },
-    { id: "toll", label: "Toll", icon: ReceiptText },
-    { id: "wash", label: "Wash / detailing", icon: ShowerHead },
-    { id: "financing", label: "Financing", icon: Landmark },
-    { id: "other", label: "Other", icon: ReceiptText },
-  ],
+const ICONS: { [K in Exclude<Kind, "fuel">]: Record<keyof (typeof CATEGORY_LABELS)[K], LucideIcon> } = {
+  service: {
+    preventive: HardHat,
+    oil: Droplet,
+    air_filter: Wind,
+    cabin_filter: Snowflake,
+    brake_pads: Disc3,
+    brake_discs: Disc3,
+    brake_fluid: Droplets,
+    spark_plugs: Zap,
+    wipers: Car,
+    tires: CircleDot,
+    alignment: CircleDot,
+    tire_repair: CircleDot,
+    engine: Cog,
+    suspension: Settings2,
+    transmission: Cog,
+    fluids: Droplets,
+    fuel_filter: Filter,
+    timing_belt: Link2,
+    accessory_belt: Link2,
+    coolant: Thermometer,
+    ac: Snowflake,
+    electrical: BatteryCharging,
+    body_paint: Paintbrush,
+    tow: Truck,
+    inspection: Gauge,
+    odometer: Gauge,
+    other: Wrench,
+  },
+  upgrade: {
+    performance: Gauge,
+    lighting: Lightbulb,
+    audio: Music,
+    interior: Sofa,
+    exterior: Car,
+    wheels: CircleDot,
+    suspension_up: Settings2,
+    protection: ShieldCheck,
+    accessory: Sparkles,
+    other: Sparkles,
+  },
+  expense: {
+    tax: Landmark,
+    insurance: ShieldCheck,
+    registration: FileText,
+    fine: Siren,
+    parking: CircleParking,
+    toll: ReceiptText,
+    wash: ShowerHead,
+    financing: Landmark,
+    other: ReceiptText,
+  },
 };
 
-export const FUEL_TYPES = ["Regular", "Premium", "Ethanol", "Diesel", "CNG", "Electric"];
+const withIcons = (kind: Exclude<Kind, "fuel">): Category[] =>
+  Object.entries(CATEGORY_LABELS[kind]).map(([id, label]) => ({
+    id,
+    label,
+    icon: (ICONS[kind] as Record<string, LucideIcon>)[id],
+  }));
+
+export const CATEGORIES: Record<Exclude<Kind, "fuel">, Category[]> = {
+  service: withIcons("service"),
+  upgrade: withIcons("upgrade"),
+  expense: withIcons("expense"),
+};
 
 export function categoryOf(kind: Kind, id: string | null): Category | undefined {
   if (kind === "fuel" || !id) return undefined;
   return CATEGORIES[kind].find((c) => c.id === id);
-}
-
-/** Title shown for an entry: explicit title, else category label, else kind label. */
-export function entryLabel(e: { kind: Kind; category: string | null; title: string | null; fuel_type?: string | null }) {
-  if (e.title) return e.title;
-  if (e.kind === "fuel") return e.fuel_type ?? "Fuel";
-  return categoryOf(e.kind, e.category)?.label ?? KINDS[e.kind].label;
 }
 
 export function entryIcon(e: { kind: Kind; category: string | null }): LucideIcon {
