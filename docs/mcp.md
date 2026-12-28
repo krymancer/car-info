@@ -3,18 +3,28 @@
 The server speaks [MCP](https://modelcontextprotocol.io) at `/api/mcp`, so an AI client can log a fill-up, find when the brake pads were last changed or add up a year of spending. It is part of the normal server: same process, same database, same password. There is nothing extra to deploy.
 
 - **Transport**: Streamable HTTP, stateless. Clients on the 2026-07-28 protocol and 2025-era ones both work.
-- **Auth**: `Authorization: Bearer <token>`, with the same tokens the app gets when it logs in. If `APP_PASSWORD` is unset, no token is needed and anyone who can reach the server can read and change everything.
+- **Auth**: `Authorization: Bearer <token>`, with a token you create in the app. If `APP_PASSWORD` is unset, no token is needed and anyone who can reach the server can read and change everything.
 - **Reach**: whatever can reach the web app. On the homelab that means LAN or Tailscale.
 
 ## Connect
 
-Get a token (it asks for the app password). It doesn't expire, so treat it like the password:
+In the app, open **Settings → AI access (MCP)**:
 
-```sh
-bun run mcp:token https://cars.homelab.krymancer.dev
-```
+1. Name a token after the client that will use it and create it. Copy it right away, because it's shown only once.
+2. Pick your client under *Set up a client* and copy the setup, which has the URL and the new token filled in. *Ask an agent* gives you a message to paste into the agent itself.
 
-Without the repo at hand, `POST /api/login` with `{"password": "..."}` returns the same thing.
+The same section lists the active tokens, with when each was last used, and revokes them.
+
+### What a token can do
+
+- Through the [tools](#tools) below, it can read, add, edit and delete every vehicle, record and reminder, and open receipts. There are no read-only tokens.
+- It only works on `/api/mcp`. It can't sign in to the app, download or restore backups, or manage tokens.
+- It works until you revoke it. Signing out of the app or changing `APP_PASSWORD` doesn't affect it.
+- The server stores only a hash, so a lost token can't be recovered. Create another one.
+
+### Setup by client
+
+These are the same snippets the app gives you.
 
 **Claude Code**
 
@@ -23,13 +33,15 @@ claude mcp add --transport http --scope user car-info https://cars.homelab.kryma
   --header "Authorization: Bearer <token>"
 ```
 
-**Codex** (`~/.codex/config.toml`, with the token in the `CAR_INFO_TOKEN` environment variable)
+**Codex** (`~/.codex/config.toml`)
 
 ```toml
 [mcp_servers.car-info]
 url = "https://cars.homelab.krymancer.dev/api/mcp"
-bearer_token_env_var = "CAR_INFO_TOKEN"
+http_headers = { "Authorization" = "Bearer <token>" }
 ```
+
+To keep the token out of the file, replace the last line with `bearer_token_env_var = "CAR_INFO_TOKEN"` and set that environment variable.
 
 **Clients configured with JSON** (Cursor and others; the exact keys vary by client)
 
@@ -60,10 +72,20 @@ bearer_token_env_var = "CAR_INFO_TOKEN"
 
 For a plain `http://` address other than localhost, add `--allow-http` to `args`.
 
-To revoke a token:
+### From a terminal
+
+This creates the same kind of token, listed in Settings like the others. It asks for the app password:
 
 ```sh
-curl -X POST -H "Authorization: Bearer <token>" https://cars.homelab.krymancer.dev/api/logout
+bun run mcp:token https://cars.homelab.krymancer.dev "Claude Code on my laptop"
+```
+
+### Tokens from before the Settings section
+
+`bun run mcp:token` used to print a login token. Those still work, but they have the same access as a signed-in device and don't show up in Settings. Replace each one with a new token, then revoke the old one:
+
+```sh
+curl -X POST -H "Authorization: Bearer <old token>" https://cars.homelab.krymancer.dev/api/logout
 ```
 
 ## Tools

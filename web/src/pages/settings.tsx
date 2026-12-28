@@ -10,6 +10,7 @@ import { api, download, getServerUrl, isNativeApp, setServerUrl, setToken } from
 import { getSettings, quickFuelOnLaunch, reloadSettings, saveSettings, setQuickFuelOnLaunch } from "@/lib/format";
 import { Field, Section } from "@/components/field";
 import { CarNotesImport } from "@/components/carnotes-import";
+import { McpAccess } from "@/components/mcp-access";
 import { PageHeader } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 
@@ -101,6 +102,8 @@ export function SettingsPage({ canLogout }: { canLogout: boolean }) {
           </p>
           <CarNotesImport />
         </Section>
+
+        <McpAccess needsToken={canLogout} />
 
         <Section title="Backup & restore">
           <p className="text-sm text-muted-foreground">

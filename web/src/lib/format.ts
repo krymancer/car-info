@@ -34,6 +34,10 @@ const parseDate = (iso: string) => new Date(`${iso}T12:00:00`);
 export const date = (iso: string | null | undefined) =>
   iso ? parseDate(iso).toLocaleDateString(s.locale, { day: "2-digit", month: "short", year: "numeric" }) : "–";
 
+/** Local day of a full timestamp (created_at and such). */
+export const timestampDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(s.locale, { day: "2-digit", month: "short", year: "numeric" });
+
 export const monthLabel = (ym: string, long = true) =>
   parseDate(`${ym}-01`).toLocaleDateString(s.locale, long ? { month: "long", year: "numeric" } : { month: "short" });
 

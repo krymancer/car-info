@@ -94,6 +94,15 @@ CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY,
   created_at TEXT NOT NULL
 );
+
+-- Tokens for AI clients (MCP). Separate from sessions: they only open /api/mcp and are revoked one by one.
+CREATE TABLE IF NOT EXISTS integration_tokens (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL,
+  last_used_at TEXT
+);
 `;
 
 export function openDb(path = `${DATA_DIR}/car-info.sqlite`): Database {

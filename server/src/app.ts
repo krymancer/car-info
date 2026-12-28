@@ -10,12 +10,14 @@ import { FILES_DIR, now } from "./db";
 import { parseCarNotes, readXlsx } from "./carnotes";
 import { createFiles } from "./files";
 import { createMcp } from "./mcp";
+import { createTokens } from "./tokens";
 
 type Opts = { password?: string; filesDir?: string };
 
 export function createApp(db: Database, { password, filesDir = FILES_DIR }: Opts = {}) {
   const store = createStore(db);
   const files = createFiles(db, filesDir);
+  const tokens = createTokens(db);
   const api = new Hono();
 
   api.onError((err, c) => {
@@ -84,9 +86,21 @@ export function createApp(db: Database, { password, filesDir = FILES_DIR }: Opts
   });
   api.use("*", async (c, next) => {
     if (c.req.method === "OPTIONS") return next();
-    if (password && !validToken(tokenOf(c))) return c.json({ error: "unauthorized" }, 401);
-    await next();
+    if (!password || validToken(tokenOf(c))) return next();
+    // Integration tokens open the MCP endpoint and nothing else: no backups, imports or managing tokens.
+    if (c.req.path === "/api/mcp" && tokens.use(tokenOf(c))) return next();
+    return c.json({ error: "unauthorized" }, 401);
   });
+
+  // ---- integration tokens for AI clients. Being below the check above, these need a signed-in session.
+  api.get("/tokens", (c) => c.json(tokens.list()));
+  api.post("/tokens", async (c) => {
+    // Without a password anyone could make one, and it would keep working after a password is set.
+    if (!password) return c.json({ error: "this server has no password, so MCP clients don't need a token" }, 409);
+    c.header("cache-control", "no-store");
+    return c.json(tokens.create(await body(c)), 201);
+  });
+  api.delete("/tokens/:id", (c) => found(c, tokens.revoke(c.req.param("id")) && { ok: true }));
 
   // ---- vehicles
   api.get("/vehicles", (c) => c.json(store.listVehicles()));

@@ -1,6 +1,6 @@
 import type { Attachment } from "../../../shared/types";
 
-export type { Attachment, Entry, Item, Kind, Reminder, Vehicle } from "../../../shared/types";
+export type { Attachment, Entry, IntegrationToken, Item, Kind, Reminder, Vehicle } from "../../../shared/types";
 
 const TOKEN_KEY = "car-info-token";
 const SERVER_KEY = "car-info-server";
