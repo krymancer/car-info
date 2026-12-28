@@ -74,3 +74,11 @@ export type Reminder = {
   effective_last_date: string | null;
   effective_last_odometer: number | null;
 };
+
+/** Access for an AI client (MCP). The token itself is only returned when it is created. */
+export type IntegrationToken = {
+  id: string;
+  name: string;
+  created_at: string;
+  last_used_at: string | null;
+};

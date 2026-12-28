@@ -18,7 +18,7 @@ Self-hosted tracker for what your vehicles cost: maintenance (with every part, b
 - **Stats**: total spent, cost per km, fuel economy (full-tank method), spend per month by kind, ranking by category, parts vs labor, total cost of ownership.
 - **Report**: per vehicle or all of them, per year or all time, printable to PDF, plus a CSV of every record (`;` and decimal commas in pt-BR, so Excel opens it right).
 - **Import**: Car Notes Excel exports (preview first, importing twice adds nothing).
-- **MCP**: AI clients (Claude Code, Codex, Cursor…) can log records, search and read stats and reminders. See [docs/mcp.md](docs/mcp.md).
+- **MCP**: AI clients (Claude Code, Codex, Cursor…) can log records, search and read stats and reminders. Create a token and copy the setup in Settings → AI access. See [docs/mcp.md](docs/mcp.md).
 - **Backups**: daily SQLite snapshots plus a copy of every attachment on the server (kept 30 days), JSON export/restore and a database download in Settings.
 
 <img src="docs/screenshots/desktop.png" width="100%" alt="Desktop layout">
@@ -69,7 +69,7 @@ Or with Docker: `APP_PASSWORD=... docker compose -f deploy/docker/compose.yml up
 | `FILES_DIR` | `$DATA_DIR/files` | attachments |
 | `BACKUP_DIR` | `$DATA_DIR/backups` | daily snapshots |
 | `BACKUP_KEEP` | `30` | daily snapshots to keep |
-| `APP_PASSWORD` | unset | shared password for the API and MCP |
+| `APP_PASSWORD` | unset | shared password for the app and API; MCP clients then need a token from Settings |
 | `TZ` | UTC in the container | time zone for "today" in MCP reminders and stats |
 
 ## Android
